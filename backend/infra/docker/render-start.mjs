@@ -9,14 +9,21 @@ import {
   loadEnv,
   workerEnvSchema,
 } from '../../packages/config/dist/index.js';
+import {
+  deployMigrations,
+  diagnoseMigrationConnection,
+  migrationConnection,
+} from './render-migrations.mjs';
 
 const children = new Set();
+const shutdownSignal = new globalThis.AbortController();
 let stopping = false;
 let killTimer;
 
 function shutdown(exitCode) {
   if (stopping) return;
   stopping = true;
+  shutdownSignal.abort();
   process.exitCode = exitCode;
   for (const child of children) child.kill('SIGTERM');
   if (children.size) {
@@ -28,9 +35,10 @@ function shutdown(exitCode) {
 
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => shutdown(0));
 
-function start(label, args, options = {}) {
+function start(label, args, options = {}, onStart) {
   const child = spawn(process.execPath, args, { stdio: 'inherit', ...options });
   children.add(child);
+  onStart?.(child);
   return new Promise((resolve) => {
     child.once('close', (code, signal) => {
       children.delete(child);
@@ -42,6 +50,20 @@ function start(label, args, options = {}) {
 }
 
 try {
+  if (process.argv.includes('--diagnose-migrations')) {
+    const ok = await diagnoseMigrationConnection(migrationConnection(process.env.DATABASE_MIGRATION_URL));
+    process.exitCode = ok ? 0 : 1;
+  } else {
+    await run();
+  }
+} catch (error) {
+  if (!stopping) {
+    console.error('[render] ' + error.message);
+    shutdown(1);
+  }
+}
+
+async function run() {
   const required = [
     'DATABASE_URL',
     'DATABASE_MIGRATION_URL',
@@ -60,7 +82,6 @@ try {
   }
   const protocols = {
     DATABASE_URL: /^postgres(?:ql)?:\/\//,
-    DATABASE_MIGRATION_URL: /^postgres(?:ql)?:\/\//,
     REDIS_URL: /^rediss?:\/\//,
     ETHEREUM_RPC_URL: /^https?:\/\//,
   };
@@ -83,21 +104,12 @@ try {
     throw new Error('Missing deployment manifest contract configuration');
   }
 
-  const migration = await start(
-    'migration',
-    ['--max-old-space-size=128', 'node_modules/prisma/build/index.js', 'migrate', 'deploy'],
-    {
-      cwd: 'packages/database',
-      env: { ...process.env, DATABASE_URL: process.env.DATABASE_MIGRATION_URL },
-      // Prisma dependency errors can include connection information.
-      stdio: 'ignore',
-    },
+  await deployMigrations(
+    start,
+    migrationConnection(process.env.DATABASE_MIGRATION_URL),
+    () => stopping,
+    shutdownSignal.signal,
   );
-  if (!stopping && migration.code !== 0) {
-    throw new Error(
-      'Prisma migrate deploy failed. Check the direct database, privileges and migration history.',
-    );
-  }
   if (!stopping) {
     console.info('[render] Database migrations verified');
     const serviceEnv = { ...process.env, PORT: process.env.PORT ?? '10000' };
@@ -115,10 +127,5 @@ try {
         shutdown(1);
       });
     }
-  }
-} catch (error) {
-  if (!stopping) {
-    console.error('[render] ' + error.message);
-    shutdown(1);
   }
 }

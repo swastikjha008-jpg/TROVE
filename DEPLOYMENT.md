@@ -26,6 +26,20 @@ Create a Web Service from Git or use the root `render.yaml` Blueprint. Render pr
 
 Set secrets in the dashboards or an ignored local environment file. `backend/production.env.example` contains placeholders. From the repository root, use `docker build -t trove-render -f backend/infra/docker/render.Dockerfile backend` and `docker run --rm --env-file backend/.env.production -p 127.0.0.1:10000:10000 trove-render`. Startup runs migrations on the configured database, so use a dedicated test database when rehearsing.
 
+### Render migration failures
+
+Render logs report Prisma codes, PostgreSQL SQLSTATE codes when available, and read-only checks for connectivity, schema permissions, and migration history. The supervisor retries a connection failure or migration advisory-lock timeout up to twice. It uses a 15-second connection timeout unless the direct URL already sets `connect_timeout`.
+
+To inspect the configured database without running any migration, run `docker run --rm --env-file backend/.env.production trove-render node infra/docker/render-start.mjs --diagnose-migrations`. Use an ignored environment file and share only the resulting diagnostic output.
+
+| Result | Follow-up |
+| --- | --- |
+| `P1000`, `P1001`, `P1003`, or `P1011` | In Neon, select the same branch and database as the runtime URL. Verify the direct URL, role credentials, network access, and TLS. |
+| `P1002`, `55P03`, or `57014` | Check for overlapping deploys and inspect the migration role's `statement_timeout` and `lock_timeout`. Keep Prisma's advisory lock enabled. |
+| `P1010` or `42501` | Check database `CONNECT`, schema `USAGE` and `CREATE`, and ownership or access to objects modified by migrations. Correct the migration role's permissions without broadening the runtime role. |
+| `P3005` with existing tables | Back up the branch and compare the live schema with the checked-in migration. Only baseline an existing migration once its schema changes are verified as fully applied. [Prisma baselining](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/baselining) |
+| `P3009` or `P3018` | Inspect the failed migration and any changes it already applied before resolving migration history. [Prisma migration recovery](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/patching-and-hotfixing) |
+
 **Vercel** uses the repository root, Next.js, Node 22, Corepack and the commands in `vercel.json`. Enable Fluid Compute for the API proxy’s 240-second function budget and 200-second upstream timeout. Set `ENABLE_EXPERIMENTAL_COREPACK` and `TROVE_API_URL` on Vercel. The API URL is the Render HTTPS origin. Optionally set `TROVE_IPFS_GATEWAY`, `NEXT_PUBLIC_TROVE_SEPOLIA_RPC_URL` and `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`. Keep the private Alchemy URL in Render. The browser uses Vercel’s same-origin proxy for session cookies and CSRF. Only the configured frontend origin can perform authenticated mutations. Keep `TRUST_PROXY_HOPS` at its default of zero unless the exact trusted proxy chain has been verified. With that default the API ignores client-supplied IP headers. [Vercel Fluid Compute limits](https://vercel.com/docs/fluid-compute)
 
 Once deployed, check Render `/health/live`, `/health/ready` and `/api/v1/blockchain/sync-status`. Check Vercel `/api/v1/blockchain/config`, then sign in with Phantom and verify **Testnet → Account → Owned artwork**. Recheck sync after an actual idle wake. The indexer resumes from its PostgreSQL checkpoint, deduplicates events and retains reorganization checks. Its default Render poll interval is 15 seconds with finalized blocks and adaptive batches. Set `ETHEREUM_WS_RPC_URL` only if the additional requests fit the Alchemy allowance. The container uses two database connections per process and one job per worker queue.

@@ -73,6 +73,7 @@ jobs:
       - run: forge build && forge test -vvv
         working-directory: backend/packages/contracts
       - run: pnpm test
+      - run: node --test infra/docker/render-migrations.test.mjs
       - run: pnpm test:integration
       - run: pnpm test:e2e
       - run: docker compose config --quiet
