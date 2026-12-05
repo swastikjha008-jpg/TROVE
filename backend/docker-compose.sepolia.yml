@@ -1,0 +1,85 @@
+name: trove-sepolia
+
+x-app-env: &app-env
+  NODE_ENV: development
+  CHAIN_ID: '11155111'
+  DATABASE_URL: postgresql://trove:trove@postgres:5432/trove
+  REDIS_URL: redis://redis:6379
+  ETHEREUM_RPC_URL: ${SEPOLIA_RPC_URL:-https://ethereum-sepolia-rpc.publicnode.com}
+  DEPLOYMENT_MANIFEST: /deployments/11155111.json
+  STORAGE_PROVIDER: ${SEPOLIA_STORAGE_PROVIDER:-local}
+  LOCAL_STORAGE_DIR: /data/ipfs
+  PINATA_JWT: ${PINATA_JWT:-}
+  IPFS_GATEWAY_URL: ${IPFS_GATEWAY_URL:-https://gateway.pinata.cloud}
+
+x-app: &app
+  environment: *app-env
+  volumes:
+    - ./packages/contracts/deployments:/deployments:ro
+    - ipfs:/data/ipfs
+  restart: unless-stopped
+  depends_on:
+    db-migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16.10-alpine
+    environment: { POSTGRES_USER: trove, POSTGRES_PASSWORD: trove, POSTGRES_DB: trove }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U trove']
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      retries: 20
+
+  db-migrate:
+    image: trove-db-migrate
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: migrate }
+    environment:
+      DATABASE_URL: postgresql://trove:trove@postgres:5432/trove
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    image: trove-api
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: api }
+    ports: ['127.0.0.1:${SEPOLIA_API_PORT:-4001}:4000']
+    environment:
+      <<: *app-env
+      API_PORT: '4000'
+      WEB_ORIGIN: ${SEPOLIA_WEB_ORIGIN:-http://localhost:3001}
+      SIWE_DOMAIN: ${SEPOLIA_SIWE_DOMAIN:-localhost:3001}
+      SIWE_URI: ${SEPOLIA_WEB_ORIGIN:-http://localhost:3001}
+      SESSION_SECRET: ${SEPOLIA_SESSION_SECRET:?Set SEPOLIA_SESSION_SECRET for the Sepolia API}
+
+  indexer:
+    <<: *app
+    image: trove-indexer
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: indexer }
+    environment:
+      <<: *app-env
+      ETHEREUM_WS_RPC_URL: ${ETHEREUM_WS_RPC_URL:-}
+      INDEXER_FINALITY_MODE: ${SEPOLIA_INDEXER_FINALITY_MODE:-depth}
+      INDEXER_CONFIRMATION_DEPTH: ${SEPOLIA_INDEXER_CONFIRMATION_DEPTH:-1}
+      INDEXER_POLL_INTERVAL_MS: ${SEPOLIA_INDEXER_POLL_INTERVAL_MS:-4000}
+      INDEXER_BLOCK_BATCH_SIZE: '100'
+
+  worker:
+    <<: *app
+    image: trove-worker
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: worker }
+
+volumes:
+  pgdata:
+  redisdata:
+  ipfs:

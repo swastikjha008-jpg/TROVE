@@ -1,0 +1,217 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Off-chain data. Never deleted by projection rebuilds.
+model User {
+  id            String     @id @default(uuid())
+  walletAddress String     @unique
+  displayName   String?
+  bio           String?
+  avatarUrl     String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  sessions      Session[]
+  favorites     Favorite[]
+  uploads       Upload[]
+}
+
+model Session {
+  id               String   @id @default(uuid())
+  userId           String
+  sessionTokenHash String   @unique
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  // Deliberately not a foreign key: NFT rows are rebuilt after reorganizations.
+  nftId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, nftId])
+}
+
+model Upload {
+  id          String   @id @default(uuid())
+  userId      String
+  cid         String
+  contentType String
+  fileSize    Int
+  status      String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model TokenMetadata {
+  tokenURI    String   @id
+  name        String
+  description String
+  category    String?
+  imageURI    String
+  attributes  Json
+  fetchedAt   DateTime @default(now())
+}
+
+// Blockchain projections. Rebuildable from BlockchainEvent.
+model Collection {
+  id              String   @id
+  chainId         Int
+  contractAddress String
+  creatorAddress  String
+  name            String
+  symbol          String
+  metadataURI     String
+  royaltyBps      Int
+  deploymentBlock BigInt
+  createdAt       DateTime
+  nfts            NFT[]
+
+  @@unique([chainId, contractAddress])
+  @@index([creatorAddress])
+}
+
+model NFT {
+  id                String     @id // chainId:collection:tokenId
+  chainId           Int
+  collectionAddress String
+  tokenId           Decimal    @db.Decimal(78, 0)
+  creatorAddress    String
+  ownerAddress      String
+  name              String?
+  description       String?
+  category          String?
+  imageURI          String?
+  tokenURI          String
+  metadataStatus    String     @default("PENDING")
+  mintedAt          DateTime
+  lastSoldAt        DateTime?
+  updatedAt         DateTime   @updatedAt
+  collection        Collection @relation(fields: [chainId, collectionAddress], references: [chainId, contractAddress], onDelete: Cascade)
+  traits            NFTTrait[]
+  listings          Listing[]
+
+  @@unique([chainId, collectionAddress, tokenId])
+  @@index([chainId, ownerAddress])
+  @@index([chainId, creatorAddress])
+  @@index([chainId, mintedAt, id])
+}
+
+model NFTTrait {
+  id        String @id @default(uuid())
+  nftId     String
+  traitType String
+  value     String
+  nft       NFT    @relation(fields: [nftId], references: [id], onDelete: Cascade)
+
+  @@index([nftId])
+  @@index([traitType, value])
+}
+
+model Listing {
+  id                 String   @id // chainId:marketplace:onChainListingId
+  chainId            Int
+  marketplaceAddress String
+  onChainListingId   Decimal  @db.Decimal(78, 0)
+  nftId              String
+  sellerAddress      String
+  priceWei           Decimal  @db.Decimal(78, 0)
+  ownershipVersion   Decimal  @db.Decimal(78, 0)
+  status             String
+  executable         Boolean  @default(true)
+  createdAt          DateTime
+  updatedAt          DateTime @updatedAt
+  nft                NFT      @relation(fields: [nftId], references: [id], onDelete: Cascade)
+  sale               Sale?
+
+  @@unique([chainId, marketplaceAddress, onChainListingId])
+  @@index([chainId, status, createdAt, id])
+  @@index([chainId, status, priceWei, id])
+  @@index([nftId])
+  @@index([sellerAddress])
+}
+
+model Sale {
+  id                String   @id @default(uuid())
+  chainId           Int
+  listingId         String   @unique
+  buyerAddress      String
+  sellerAddress     String
+  priceWei          Decimal  @db.Decimal(78, 0)
+  marketplaceFeeWei Decimal  @db.Decimal(78, 0)
+  royaltyWei        Decimal  @db.Decimal(78, 0)
+  transactionHash   String
+  blockNumber       BigInt
+  logIndex          Int
+  createdAt         DateTime
+  listing           Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([chainId, transactionHash, logIndex])
+  @@index([chainId, createdAt])
+}
+
+model BlockchainEvent {
+  id               String   @id @default(uuid())
+  chainId          Int
+  contractAddress  String
+  transactionHash  String
+  blockHash        String
+  blockNumber      BigInt
+  transactionIndex Int
+  logIndex         Int
+  eventName        String
+  payload          Json
+  blockTimestamp   DateTime
+  canonical        Boolean  @default(true)
+  processedAt      DateTime @default(now())
+
+  @@unique([chainId, blockHash, logIndex])
+  @@index([chainId, canonical, blockNumber, transactionIndex, logIndex])
+  @@index([transactionHash])
+}
+
+model BlockCheckpoint {
+  chainId     Int
+  blockNumber BigInt
+  blockHash   String
+
+  @@id([chainId, blockNumber])
+}
+
+model IndexerCursor {
+  id                     String   @id @default(uuid())
+  chainId                Int
+  stream                 String
+  lastProcessedBlock     BigInt
+  lastProcessedBlockHash String
+  chainHead              BigInt
+  updatedAt              DateTime @updatedAt
+
+  @@unique([chainId, stream])
+}
+
+model OutboxJob {
+  id           BigInt    @id @default(autoincrement())
+  queue        String
+  jobId        String
+  payload      Json
+  createdAt    DateTime  @default(now())
+  dispatchedAt DateTime?
+
+  @@index([dispatchedAt, id])
+}

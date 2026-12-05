@@ -1,0 +1,55 @@
+name: trove-production
+
+x-runtime: &runtime
+  NODE_ENV: production
+  CHAIN_ID: '11155111'
+  DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+  REDIS_URL: ${REDIS_URL:?Set REDIS_URL}
+  ETHEREUM_RPC_URL: ${ETHEREUM_RPC_URL:?Set ETHEREUM_RPC_URL}
+  DEPLOYMENT_MANIFEST: /app/packages/contracts/deployments/11155111.json
+  STORAGE_PROVIDER: pinata
+  LOCAL_STORAGE_DIR: /app/public-sepolia-media
+  IPFS_GATEWAY_URL: ${IPFS_GATEWAY_URL:-https://gateway.pinata.cloud}
+
+services:
+  migrate:
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: migrate }
+    environment:
+      DATABASE_URL: ${DATABASE_MIGRATION_URL:-${DATABASE_URL:?Set DATABASE_URL}}
+
+  api:
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: api }
+    environment:
+      <<: *runtime
+      PINATA_JWT: ${PINATA_JWT:?Set PINATA_JWT}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-4}
+      WEB_ORIGIN: ${WEB_ORIGIN:?Set WEB_ORIGIN}
+      SIWE_DOMAIN: ${SIWE_DOMAIN:?Set SIWE_DOMAIN}
+      SIWE_URI: ${SIWE_URI:?Set SIWE_URI}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+    ports: ['127.0.0.1:${API_PORT:-4000}:4000']
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  indexer:
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: indexer }
+    environment:
+      <<: *runtime
+      ETHEREUM_WS_RPC_URL: ${ETHEREUM_WS_RPC_URL:-}
+      INDEXER_FINALITY_MODE: ${INDEXER_FINALITY_MODE:-finalized}
+      INDEXER_CONFIRMATION_DEPTH: ${INDEXER_CONFIRMATION_DEPTH:-1}
+      INDEXER_POLL_INTERVAL_MS: ${INDEXER_POLL_INTERVAL_MS:-4000}
+      INDEXER_BLOCK_BATCH_SIZE: ${INDEXER_BLOCK_BATCH_SIZE:-100}
+      INDEXER_MAX_REORG_DEPTH: ${INDEXER_MAX_REORG_DEPTH:-256}
+    restart: unless-stopped
+    stop_grace_period: 60s
+
+  worker:
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: worker }
+    environment:
+      <<: *runtime
+      PINATA_JWT: ${PINATA_JWT:?Set PINATA_JWT}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-5}
+    restart: unless-stopped
+    stop_grace_period: 60s

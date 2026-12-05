@@ -1,0 +1,22 @@
+{
+  "chainId": 11155111,
+  "factory": "0x539B7598d0733f7b2D2911EB480f5B7C010C72d9",
+  "marketplace": "0xCD1fE78F4043dd9a6fdA9607C502D230d2B028Df",
+  "startBlock": 12274909,
+  "feeRecipient": "0x3fbfF3744cbf20E6c10179eE4E6679b19D795824",
+  "admin": "0x3fbfF3744cbf20E6c10179eE4E6679b19D795824",
+  "transactions": [
+    {
+      "contract": "TroveCollectionFactory",
+      "address": "0x539B7598d0733f7b2D2911EB480f5B7C010C72d9",
+      "hash": "0x2e6f8170e7629251568104194b0b4cba36c230f8d88a5617e065b6e35a256775",
+      "block": 12274909
+    },
+    {
+      "contract": "TroveMarketplace",
+      "address": "0xCD1fE78F4043dd9a6fdA9607C502D230d2B028Df",
+      "hash": "0x260fa6338769ce074b0f366c25645faa407fe4fed5e4ad4e159e11f187594ec0",
+      "block": 12274915
+    }
+  ]
+}

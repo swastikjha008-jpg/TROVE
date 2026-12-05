@@ -1,0 +1,56 @@
+# Deploying TROVE to Sepolia
+
+## Frontend on Vercel
+
+Use the repository root, Next.js, Node 22, and the Corepack commands in vercel.json. Set ENABLE_EXPERIMENTAL_COREPACK=1 in the Vercel project so its package-manager detection uses the root's pnpm 11.11.0 pin. The frontend runs the same-origin API proxy and pages. Serve the API, indexer and worker on long-running containers. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build#corepack)
+
+| Variable | Applies to | Value |
+| --- | --- | --- |
+| TROVE_API_URL | Vercel server | HTTPS origin of the container API |
+| TROVE_IPFS_GATEWAY | Vercel server | HTTPS IPFS gateway for artwork |
+| NEXT_PUBLIC_TROVE_SEPOLIA_RPC_URL | Vercel client build | Browser-accessible CORS-enabled Sepolia RPC URL with no private key |
+| NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID | Vercel client build | Optional public Reown project ID restricted to TROVE frontend origins |
+
+The browser and API use the same checked-in Sepolia deployment manifest. Use distinct HTTPS origins and configuration for preview and production if both must support sign-in. The API validates the frontend origin exactly. The production API and its same-origin proxy keep session cookies HTTP-only and Secure.
+
+## Persistent services
+
+Use backend/docker-compose.production.yml as the container configuration or select the api, indexer, worker and migrate targets from backend/infra/docker/app.Dockerfile in your hosting system. Backend installs with pnpm 10.28.0. The compose configuration binds the API to loopback for a TLS reverse proxy. For a managed container host, map its HTTPS ingress to API port 4000.
+
+| Variable | Services | Configuration |
+| --- | --- | --- |
+| DATABASE_URL | API, indexer, worker | Managed PostgreSQL URL with TLS. Use a pooler or cap the connection budget across replicas. |
+| DATABASE_MIGRATION_URL | Migration job | Direct PostgreSQL URL when the runtime URL is pooled. Otherwise use DATABASE_URL. |
+| REDIS_URL | API, indexer, worker | Redis 7 or compatible TLS URL with BullMQ command support, noeviction and sufficient capacity. |
+| ETHEREUM_RPC_URL | API, indexer, worker | Private Sepolia HTTP RPC. It must serve historical logs and the selected finality tag. |
+| ETHEREUM_WS_RPC_URL | Indexer | Optional Sepolia WSS endpoint. The indexer uses HTTP for catch-up and canonical projection. |
+| DEPLOYMENT_MANIFEST | API, indexer, worker | The production Compose file supplies the existing 11155111 manifest inside the image. |
+| WEB_ORIGIN, SIWE_URI | API | The exact HTTPS frontend origin, with no trailing slash. |
+| SIWE_DOMAIN | API | Frontend host, with a port only if part of the public origin. |
+| SESSION_SECRET | API | Private randomly generated secret of at least 32 characters. |
+| TRUST_PROXY_HOPS | API | Set to match the actual trusted ingress topology. |
+| PINATA_JWT, IPFS_GATEWAY_URL | API and worker | Private Pinata write token and an HTTPS read gateway. |
+| LOCAL_STORAGE_DIR | API and worker | The production image includes Sunband's historical public media at `/app/public-sepolia-media`. Set this path on standalone container hosts. |
+| INDEXER_* | Indexer | Production defaults to finalized blocks and a 4-second HTTP poll. Configure limits for your RPC. |
+| WORKER_CONCURRENCY | Worker | Begin with the configured default of five and monitor database connections. |
+
+The Sepolia preview compose file is a local development configuration. Production uses managed data services and requires HTTPS. The production Compose API defaults MAX_UPLOAD_SIZE_MB to 4 to fit Vercel's default 4.5 MB Function payload limit. Larger browser uploads require a suitable Vercel payload configuration or a separately implemented direct upload path. [Vercel Functions limits](https://vercel.com/docs/functions/limitations)
+
+Sunband's existing Sepolia token references content from the local preview storage adapter. The production API and worker use the bundled, hash-verified files for those references. New uploads use Pinata. A fresh indexer can recover Sunband’s ownership and sale from the chain without restoring the preview database.
+
+## Release and rollback
+
+1. Run the validation workflow and verify existing chain configuration with node scripts/verify-sepolia.mjs 1 from the repository root. Run Forge build first for byte-for-byte comparison. This script reads Sepolia and sends no transactions.
+2. Back up the database. From backend, copy production.env.example to .env.production and fill in the credentials and endpoints. Run `docker compose --env-file .env.production -f docker-compose.production.yml config --quiet` and `docker compose --env-file .env.production -f docker-compose.production.yml build`.
+3. With release approval, apply migrations once with `docker compose --env-file .env.production -f docker-compose.production.yml run --rm migrate`. Then start the long-running services with `docker compose --env-file .env.production -f docker-compose.production.yml up -d api indexer worker`.
+4. Verify /health/live, /health/ready, /api/v1/blockchain/config and /api/v1/blockchain/sync-status. Check for advancing indexer checkpoints and draining worker jobs. Validate uploads, sessions, and browsing in a preview with the intended SIWE origin.
+5. Promote the verified frontend and service images after approval. Roll the frontend back to its last verified deployment and restore the prior immutable service images if needed. Check database schema compatibility first. For schema loss or incompatible migrations, stop writers and restore the reviewed backup. Keep the existing Sepolia addresses, Redis outbox recovery and canonical database cursor; recover a deep reorg with the indexer runbook.
+
+## Manual Brave and Phantom acceptance
+
+1. Open /nft/character-vault-sunband at the configured Sepolia frontend in Brave with Phantom Ethereum and Brave Wallet enabled. Enable Phantom Testnet Mode. Choose Phantom in TROVE and compare the displayed address to the seller account ending 5824.
+2. Check that the seller sees “Switch to a Buyer Wallet.” If signed in as the seller on /testnet, leave that session active for the switch test.
+3. Switch Phantom to a different authorized Ethereum account without reloading. Confirm TROVE updates the displayed address. If the new account is not exposed to this site, grant account access in Phantom and reconnect. Verify the old account's profile actions require sign-in with the selected buyer. Confirm the buyer has Sepolia ETH for the price and gas.
+4. Review “Buy Now” on Sunband and check the buyer address, 0.001 ETH, and estimated gas. Confirm the Phantom prompt is an Ethereum Sepolia transaction to 0xCD1fE78F4043dd9a6fdA9607C502D230d2B028Df for 0.001 ETH. The buyer approves the transaction.
+5. Record the hash and timestamp, check success on Sepolia Etherscan, and confirm the NFT owner and inactive listing update in TROVE before or during indexing, with no page reload. Measure time from receipt to display and from indexing eligibility to the API update. After indexing, open the buyer profile and check the owned NFT and activity.
+

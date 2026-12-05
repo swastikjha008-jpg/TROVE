@@ -1,0 +1,29 @@
+{
+  "name": "@trove/database",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:sql": "tsc -p tsconfig.json && node dist/migrate.js",
+    "db:seed": "tsc -p tsconfig.json && node dist/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "8.23.1",
+    "ioredis": "5.11.1",
+    "bullmq": "5.81.6",
+    "prisma": "7.10.1"
+  }
+}

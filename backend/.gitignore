@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.turbo/
+.next/
+.env
+.env.*
+!.env.example
+.local-ipfs/
+packages/contracts/out/
+packages/contracts/cache/
+packages/contracts/broadcast/
+packages/database/src/generated/
+*.log
+*.tsbuildinfo
+dump.rdb

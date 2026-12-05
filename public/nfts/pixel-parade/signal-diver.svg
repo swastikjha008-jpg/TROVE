@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" shape-rendering="crispEdges">
+<title>Signal Diver</title>
+<defs><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#9af5e1" opacity=".15" d="M0 0h1v1H0z"/></pattern></defs>
+<path fill="#152b51" d="M0 0h40v40H0z"/>
+<path fill="#385b90" d="M12 5h16v2h4v3h3v4h2v14h-2v4h-3v3h-4v2H12v-2H8v-3H5v-4H3V14h2v-4h3V7h4z"/>
+<path fill="url(#dots)" d="M0 0h40v40H0z"/>
+<path fill="#9af5e1" opacity=".26" d="M0 26h40v1H0zm0 3h40v1H0zm0 4h40v1H0z"/>
+<path fill="#9af5e1" opacity=".45" d="M4 14H6V16H4ZM34 7H36V9H34ZM34 12H35V13H34ZM4 28H7V30H4Z"/>
+<path fill="#111d34" d="M4 40V35H7V32H12V29H9V25H7V16H10V12H13V10H18V4H22V5H25V9H22V11H29V13H32V16H34V26H32V30H29V32H34V35H37V40Z"/>
+<path fill="#65c9ba" d="M20 6H23V8H21V11H20Z"/>
+<path fill="#3e6f8e" d="M11 16H13V13H17V12H26V13H30V16H32V25H30V28H26V30H16V28H12V25H9V18H11Z"/>
+<path fill="#a2ddde" d="M14 14H27V15H30V17H13V21H10V18H12V16H14Z"/>
+<path fill="#1a2f59" d="M12 19H16V17H26V18H29V20H31V24H29V26H15V25H12Z"/>
+<path fill="#29527c" d="M14 20H17V18H26V19H29V20H30V24H15V23H14Z"/>
+<path fill="#9effd5" d="M15 21H17V20H22V21H25V22H29V23H24V22H21V21H17V22H15Z"/>
+<path fill="#e8fff0" d="M17 20H21V21H17Z"/><path fill="#e39c61" d="M22 27H24V29H22Z"/>
+<path fill="#588da1" d="M8 35H12V33H16V31H25V33H30V34H34V40H7Z"/>
+<path fill="#285475" d="M9 37H15V39H26V36H31V38H35V40H8Z"/>
+<path fill="#8fd7d5" d="M17 32H24V34H17ZM18 36H22V38H18Z"/>
+</svg>

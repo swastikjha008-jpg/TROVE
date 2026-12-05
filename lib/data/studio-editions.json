@@ -1,0 +1,164 @@
+{
+  "celestial-archive": {
+    "count": 44,
+    "medium": "Generative",
+    "subject": "Orbital study",
+    "alt": "A ringed planet with moons and orbital traces in a star field",
+    "coverAlt": "Three glowing ringed planets suspended in a wide indigo star field",
+    "palette": [
+      "#292044",
+      "#6e5edf",
+      "#c5a4ef",
+      "#f0ba8b",
+      "#69d2db",
+      "#886edd"
+    ],
+    "names": [
+      "Perihelion",
+      "Tidal Lock",
+      "Dust Veil",
+      "Transit",
+      "Afterglow",
+      "Light Cone",
+      "Halo"
+    ]
+  },
+  "void-objects": {
+    "count": 44,
+    "medium": "3D",
+    "subject": "Sculpture",
+    "alt": "Metallic sculpture with luminous ribbons against a dark backdrop",
+    "coverAlt": "Three metallic ribbon sculptures with bright edges against a charcoal gallery backdrop",
+    "palette": [
+      "#1e242a",
+      "#9db9ce",
+      "#64d1cd",
+      "#e9ddcb",
+      "#af9ce6",
+      "#a5d2a2"
+    ],
+    "names": [
+      "Ribbon",
+      "Knot",
+      "Vessel",
+      "Lattice",
+      "Coil",
+      "Inlay",
+      "Loop"
+    ]
+  },
+  "etherborn": {
+    "count": 44,
+    "medium": "Pixel Art",
+    "subject": "Night-shift portrait",
+    "alt": "Neon pixel character with a visor and a city skyline",
+    "coverAlt": "Three neon pixel characters with illuminated visors above a pixel skyline",
+    "palette": [
+      "#170d2b",
+      "#a66de8",
+      "#52d9c2",
+      "#fa9769",
+      "#ee6cbd",
+      "#6c93fc"
+    ],
+    "names": [
+      "Sentinel",
+      "Relay",
+      "Courier",
+      "Runner",
+      "Watcher",
+      "Mechanic",
+      "Ranger"
+    ]
+  },
+  "lost-realms": {
+    "count": 44,
+    "medium": "Art",
+    "subject": "Landscape study",
+    "alt": "An imaginary landscape with layered ridges, a luminous sky, and a winding river",
+    "coverAlt": "A widescreen valley with layered mountain ranges, a pale sun, and a winding river",
+    "palette": [
+      "#171d36",
+      "#b5a2da",
+      "#75c2ca",
+      "#e5ab8d",
+      "#9dbca1",
+      "#dba7c8"
+    ],
+    "names": [
+      "Pass",
+      "Falls",
+      "Fjord",
+      "Inlet",
+      "Vale",
+      "Estuary",
+      "Basin"
+    ]
+  },
+  "avatar-archive": {
+    "count": 30,
+    "medium": "Collectibles",
+    "subject": "Illustrated avatar",
+    "alt": "An original illustrated character in streetwear and colored glasses",
+    "coverAlt": "Three illustrated streetwear avatars on violet, rose, and teal panels",
+    "palette": [
+      "#2b183a",
+      "#b389ec",
+      "#61d7c6",
+      "#f6929f",
+      "#eed384",
+      "#7699f6"
+    ],
+    "names": [
+      "Visor",
+      "Bandana",
+      "Jacket",
+      "Shades",
+      "Hood",
+      "Headset",
+      "Stripe"
+    ]
+  },
+  "pixel-parade": {
+    "count": 44,
+    "medium": "Pixel Art",
+    "subject": "Pixel portrait",
+    "alt": "An original pixel-art mascot in bright colors",
+    "coverAlt": "Three colorful pixel mascots framed by stars and checkerboard details",
+    "palette": [
+      "#24314e",
+      "#8cdab7",
+      "#eeb475",
+      "#ce8de8",
+      "#81a9ed",
+      "#f29fbb"
+    ],
+    "names": [
+      "Axolotl",
+      "Pigeon",
+      "Cub",
+      "Diver",
+      "Moth",
+      "Rabbit",
+      "Robot"
+    ]
+  },
+  "character-vault": {
+    "count": 1,
+    "medium": "Art",
+    "subject": "Football illustration",
+    "alt": "A footballer in a crimson shirt sprinting under angled stadium lights",
+    "coverAlt": "Cristiano Ronaldo in a red Portugal shirt set against a crimson stadium-inspired backdrop",
+    "palette": [
+      "#3d1520",
+      "#fc794e",
+      "#ba322e",
+      "#ffc88c",
+      "#e85a42",
+      "#ffc18d"
+    ],
+    "names": [
+      "Floodlight Sprint"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.next
+**/.env
+**/.env.*
+**/out
+**/cache
+**/broadcast
+**/.local-ipfs
+packages/database/src/generated
+packages/contracts/deployments/*
+!packages/contracts/deployments/11155111.json
+.git
+apps/web
+**/dump.rdb
+.pnpm-store

@@ -1,0 +1,90 @@
+name: trove
+
+x-app-env: &app-env
+  NODE_ENV: development
+  DATABASE_URL: postgresql://trove:trove@postgres:5432/trove
+  REDIS_URL: redis://redis:6379
+  CHAIN_ID: '31337'
+  ETHEREUM_RPC_URL: http://anvil:8545
+  DEPLOYMENT_MANIFEST: /deployments/31337.json
+  STORAGE_PROVIDER: local
+  LOCAL_STORAGE_DIR: /data/ipfs
+
+x-app: &app
+  environment: *app-env
+  volumes:
+    - deployments:/deployments:ro
+    - ipfs:/data/ipfs
+  restart: unless-stopped
+  depends_on:
+    db-migrate: { condition: service_completed_successfully }
+    contracts-init: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16.10-alpine
+    environment: { POSTGRES_USER: trove, POSTGRES_PASSWORD: trove, POSTGRES_DB: trove }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U trove']
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      retries: 20
+
+  anvil:
+    build: { context: ., dockerfile: infra/docker/anvil.Dockerfile }
+    ports: ['127.0.0.1:${ANVIL_PORT:-8545}:8545']
+    volumes: [anvilstate:/state]
+    healthcheck:
+      test: ['CMD', 'cast', 'block-number', '--rpc-url', 'http://127.0.0.1:8545']
+      interval: 3s
+      retries: 20
+
+  contracts-init:
+    build: { context: ., dockerfile: infra/docker/contracts-init.Dockerfile }
+    environment: { ETHEREUM_RPC_URL: http://anvil:8545 }
+    volumes: [deployments:/app/packages/contracts/deployments]
+    depends_on:
+      anvil: { condition: service_healthy }
+
+  db-migrate:
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: migrate }
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: api }
+    ports: ['127.0.0.1:${API_PORT:-4000}:4000']
+    environment:
+      <<: *app-env
+      API_PORT: '4000'
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      SIWE_DOMAIN: ${SIWE_DOMAIN:-localhost:3000}
+      SIWE_URI: ${SIWE_URI:-http://localhost:3000}
+      SESSION_SECRET: ${SESSION_SECRET:-local-development-only-secret-change-me}
+
+  indexer:
+    <<: *app
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: indexer }
+
+  worker:
+    <<: *app
+    build: { context: ., dockerfile: infra/docker/app.Dockerfile, target: worker }
+
+volumes:
+  pgdata:
+  redisdata:
+  anvilstate:
+  deployments:
+  ipfs:

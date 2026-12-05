@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" shape-rendering="crispEdges">
+<title>Bubble Courier</title>
+<defs><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#ffeea6" opacity=".15" d="M0 0h1v1H0z"/></pattern></defs>
+<path fill="#413275" d="M0 0h40v40H0z"/>
+<path fill="#756acc" d="M12 5h16v2h4v3h3v4h2v14h-2v4h-3v3h-4v2H12v-2H8v-3H5v-4H3V14h2v-4h3V7h4z"/>
+<path fill="url(#dots)" d="M0 0h40v40H0z"/>
+<path fill="#ffeea6" opacity=".26" d="M0 26h40v1H0zm0 3h40v1H0zm0 4h40v1H0z"/>
+<path fill="#ffeea6" opacity=".78" d="M5 7H6V9H8V10H6V12H5V10H3V9H5ZM34 5H35V8H38V9H35V12H34V9H31V8H34ZM35 28H36V30H35ZM6 25H7V26H6Z"/>
+<path fill="#24213d" d="M4 40V35H8V32H12V29H10V25H8V17H10V13H13V9H17V7H25V9H29V12H32V19H35V24H32V28H30V31H34V34H37V40Z"/>
+<path fill="#7773ab" d="M11 17H13V14H16V10H19V9H24V11H27V14H30V21H29V27H26V30H16V28H13V24H10V20H11Z"/>
+<path fill="#bdb5e8" d="M16 12H24V14H27V22H26V25H22V27H15V24H13V18H15Z"/>
+<path fill="#9eb9d3" d="M14 23H20V25H26V28H24V30H17V28H14Z"/>
+<path fill="#ffce79" d="M24 21H31V22H34V24H27V25H24Z"/><path fill="#ce7b6d" d="M25 24H31V25H28V26H25Z"/>
+<path fill="#271e3b" d="M19 17H22V21H19Z"/><path fill="#fff1ed" d="M20 17H22V18H20Z"/>
+<path fill="#ec8183" d="M8 35H13V32H16V34H25V31H30V34H34V40H8Z"/>
+<path fill="#a74668" d="M9 37H14V35H18V39H24V40H9ZM29 35H33V37H34V40H30Z"/>
+<path fill="#f9c374" d="M18 35H22V36H20V40H18Z"/><path fill="#e9d8ff" d="M26 36H29V38H26Z"/>
+<path fill="#f4e2ff" d="M12 13H22V14H15V16H12Z"/>
+</svg>

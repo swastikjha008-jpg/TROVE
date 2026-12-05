@@ -1,0 +1,32 @@
+{
+  "name": "@trove/worker",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@trove/blockchain": "workspace:*",
+    "@trove/config": "workspace:*",
+    "@trove/database": "workspace:*",
+    "@trove/shared": "workspace:*",
+    "viem": "2.58.10",
+    "zod": "4.6.7",
+    "ioredis": "5.11.1",
+    "bullmq": "5.81.6"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

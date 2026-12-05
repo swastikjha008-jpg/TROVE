@@ -1,0 +1,10 @@
+node_modules/
+.env*
+!.env.example
+.pnpm-store/
+.qa/
+backend/.pnpm-store/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+*.log

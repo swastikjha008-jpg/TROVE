@@ -1,0 +1,73 @@
+{
+  "name": "trove",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "infra:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait postgres redis anvil",
+    "infra:down": "docker compose down",
+    "db:generate": "pnpm --filter @trove/database db:generate",
+    "db:migrate": "pnpm --filter @trove/database db:migrate",
+    "db:seed": "pnpm --filter @trove/database db:seed",
+    "contracts:build": "pnpm --filter @trove/contracts contracts:build",
+    "contracts:test": "pnpm --filter @trove/contracts contracts:test",
+    "contracts:deploy:local": "tsx infra/scripts/deploy-local.ts",
+    "contracts:export": "tsx infra/scripts/export-contracts.ts",
+    "test": "turbo run build && vitest run --project unit",
+    "test:integration": "pnpm contracts:build && turbo run build && vitest run --project integration",
+    "test:e2e": "pnpm contracts:build && turbo run build && vitest run --project e2e",
+    "lint": "eslint .",
+    "format:check": "prettier --check \"**/*.{ts,json,yml}\"",
+    "format": "prettier --write \"**/*.{ts,json,yml}\"",
+    "typecheck": "turbo run build && tsc -p tsconfig.test.json --noEmit",
+    "build": "turbo run build",
+    "validate": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm contracts:test && pnpm test && pnpm test:integration && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/cookie-parser": "1.4.10",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/multer": "2.3.0",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "@types/supertest": "7.2.1",
+    "@trove/api": "workspace:*",
+    "@trove/api-client": "workspace:*",
+    "@trove/blockchain": "workspace:*",
+    "@trove/config": "workspace:*",
+    "@trove/database": "workspace:*",
+    "@trove/indexer": "workspace:*",
+    "@trove/shared": "workspace:*",
+    "@trove/worker": "workspace:*",
+    "eslint": "9.39.5",
+    "prettier": "3.10.2",
+    "supertest": "7.3.2",
+    "tsx": "4.23.15",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "viem": "2.58.10",
+    "vitest": "4.1.12",
+    "pg": "8.23.1",
+    "ioredis": "5.11.1",
+    "bullmq": "5.81.6"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "prisma",
+      "@prisma/engines",
+      "msgpackr-extract"
+    ],
+    "overrides": {
+      "effect": "3.22.1",
+      "tmp": "0.2.7"
+    }
+  }
+}

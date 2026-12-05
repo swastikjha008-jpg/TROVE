@@ -1,0 +1,79 @@
+name: TROVE validation
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - name: Exercise checkout in headless Chromium
+        run: |
+          npm install --prefix .qa --no-package-lock --no-audit playwright-core@1.65.2
+          export PLAYWRIGHT_CORE_PATH=.qa/node_modules/playwright-core/index.mjs
+          export TROVE_BROWSER_EXECUTABLE="$(command -v google-chrome || command -v chromium)"
+          export TROVE_TEST_URL=http://127.0.0.1:3091
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3091 >.qa/next.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --silent --fail "$TROVE_TEST_URL" >/dev/null
+          node scripts/test-checkout-browser.mjs
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.10-alpine
+        env:
+          POSTGRES_USER: trove
+          POSTGRES_PASSWORD: trove
+          POSTGRES_DB: trove
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql://trove:trove@127.0.0.1:5432/trove
+      TEST_ADMIN_DATABASE_URL: postgresql://trove:trove@127.0.0.1:5432/trove
+      TEST_REDIS_URL: redis://127.0.0.1:6379/5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf
+        with:
+          version: "v1.7.1"
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm db:migrate
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: forge build && forge test -vvv
+        working-directory: backend/packages/contracts
+      - run: pnpm test
+      - run: pnpm test:integration
+      - run: pnpm test:e2e
+      - run: docker compose config --quiet
+      - run: docker build --target api -f infra/docker/app.Dockerfile .
