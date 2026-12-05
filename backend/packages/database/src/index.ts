@@ -5,8 +5,8 @@ export { Prisma, PrismaClient } from './generated/client.js';
 export * from './generated/models.js';
 export * from './queues.js';
 
-export function createDb(connectionString: string): PrismaClient {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+export function createDb(connectionString: string, max = 10): PrismaClient {
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString, max }) });
 }
 
 export const nftKey = (chainId: number, collection: string, tokenId: bigint | string) =>

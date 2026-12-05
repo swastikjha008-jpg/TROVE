@@ -55,8 +55,8 @@ export class Indexer {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${727100}::int, ${this.config.chainId}::int)`;
   }
 
-  private async blockHash(blockNumber: bigint): Promise<string | null> {
-    const head = await this.client.getBlockNumber();
+  private async blockHash(blockNumber: bigint, head?: bigint): Promise<string | null> {
+    head ??= await this.client.getBlockNumber();
     if (blockNumber > head) return null;
     return (await this.client.getBlock({ blockNumber })).hash;
   }
@@ -74,7 +74,9 @@ export class Indexer {
     const head = await this.client.getBlockNumber();
     let cursor = await this.cursor();
     if (cursor && cursor.lastProcessedBlock >= this.config.startBlock) {
-      if ((await this.blockHash(cursor.lastProcessedBlock)) !== cursor.lastProcessedBlockHash) {
+      if (
+        (await this.blockHash(cursor.lastProcessedBlock, head)) !== cursor.lastProcessedBlockHash
+      ) {
         await this.recover(cursor.lastProcessedBlock, cursor.lastProcessedBlockHash);
         cursor = await this.cursor();
       }
@@ -82,7 +84,7 @@ export class Indexer {
     const from = cursor ? cursor.lastProcessedBlock + 1n : this.config.startBlock;
     const limit = await this.boundary(head);
     if (from > limit) {
-      if (cursor)
+      if (cursor && cursor.chainHead !== head)
         await this.db.indexerCursor.update({ where: { id: cursor.id }, data: { chainHead: head } });
       return false;
     }

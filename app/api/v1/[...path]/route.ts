@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 240;
 type Context = { params: Promise<{ path: string[] }> };
 
 function failure(status: number, code: string, message: string) {
@@ -26,7 +27,7 @@ async function forward(request: NextRequest, context: Context) {
     const destination = new URL("/api/v1/" + path.join("/") + request.nextUrl.search, backend);
     const init: RequestInit & { duplex?: "half" } = {
       method, headers, cache: "no-store", redirect: "error",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(65_000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(200_000)]),
       ...(body ? { body, duplex: "half" } : {}),
     };
     const upstream = await fetch(destination, init);

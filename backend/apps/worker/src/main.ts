@@ -8,7 +8,7 @@ const env = loadEnv(workerEnvSchema);
 const log = createLogger('worker', env.LOG_LEVEL);
 if (!env.MARKETPLACE_CONTRACT_ADDRESS) throw new Error('MARKETPLACE_CONTRACT_ADDRESS is required');
 
-const db = createDb(env.DATABASE_URL);
+const db = createDb(env.DATABASE_URL, env.DATABASE_POOL_MAX);
 const redis = createRedis(env.REDIS_URL, true);
 const runtime = await startWorkers(
   {
@@ -22,6 +22,8 @@ const runtime = await startWorkers(
   {
     redisUrl: env.REDIS_URL,
     concurrency: env.WORKER_CONCURRENCY,
+    outboxIntervalMs: env.WORKER_OUTBOX_INTERVAL_MS,
+    reconcileIntervalMs: env.WORKER_RECONCILE_INTERVAL_MS,
     onError: (m) => log.error({ error: m }),
   },
 );

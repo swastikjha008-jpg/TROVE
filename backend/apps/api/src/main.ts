@@ -6,7 +6,7 @@ import { createApp } from './app.js';
 
 const env = loadEnv(apiEnvSchema);
 const log = createLogger('api', env.LOG_LEVEL);
-const db = createDb(env.DATABASE_URL);
+const db = createDb(env.DATABASE_URL, env.DATABASE_POOL_MAX);
 const redis = createRedis(env.REDIS_URL);
 const app = createApp({
   env,
@@ -16,7 +16,9 @@ const app = createApp({
   storage: createStorage(env),
   client: makePublicClient(env.CHAIN_ID, env.ETHEREUM_RPC_URL),
 });
-const server = app.listen(env.API_PORT, () => log.info({ port: env.API_PORT }, 'api listening'));
+const server = app.listen(env.API_PORT, '0.0.0.0', () =>
+  log.info({ port: env.API_PORT }, 'api listening'),
+);
 server.requestTimeout = 60_000;
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

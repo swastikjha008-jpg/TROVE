@@ -76,6 +76,11 @@ describe('IPFS safety', () => {
 });
 
 describe('environment', () => {
+  it('prefers the injected Render port and validates its range', () => {
+    expect(loadEnv(apiEnvSchema, { PORT: '10000', API_PORT: '4000' }).API_PORT).toBe(10000);
+    expect(loadEnv(apiEnvSchema, { API_PORT: '4001' }).API_PORT).toBe(4001);
+    expect(() => loadEnv(apiEnvSchema, { PORT: '65536' })).toThrow('API_PORT');
+  });
   it('requires real secrets where needed', () => {
     expect(() => loadEnv(apiEnvSchema, { STORAGE_PROVIDER: 'pinata' })).toThrow('PINATA_JWT');
     expect(() => loadEnv(apiEnvSchema, { NODE_ENV: 'production' })).toThrow('SESSION_SECRET');

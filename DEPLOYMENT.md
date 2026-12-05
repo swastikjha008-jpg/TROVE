@@ -1,5 +1,37 @@
 # Deploying TROVE to Sepolia
 
+## Render Free and Vercel Hobby
+
+This configuration is for the personal Sepolia testnet. Render runs the API, indexer and worker in one service. Neon, Redis Cloud and Pinata retain data outside the container. The existing Sepolia deployment manifest is built into the image.
+
+| Render setting | Value |
+| --- | --- |
+| Service | Web Service, Docker, Free |
+| Region and branch | Ohio, `main` |
+| Root directory | `backend` |
+| Docker build context | `.` relative to the root directory |
+| Dockerfile | `infra/docker/render.Dockerfile` relative to the root directory |
+| Docker command | Leave blank to use the image command |
+| Health check | `/health/live` |
+| Auto-deploy | Off for initial setup. Enable after the first verified deployment if desired. |
+
+Create a Web Service from Git or use the root `render.yaml` Blueprint. Render provides `PORT`. The container binds to `0.0.0.0` and uses port 10000 when run without that variable. The supervisor validates configuration and runs `prisma migrate deploy` before launching services. It uses the direct database connection for migration only. Failed migration stops startup, and an unexpected API, indexer or worker exit shuts down the other processes so Render can restart the container.
+
+**Required Render environment variables**
+
+- `DATABASE_URL` for the Neon pooled connection and `DATABASE_MIGRATION_URL` for the direct connection to the same Neon database and branch. Use TLS for both. Back up any existing database before the first release.
+- `REDIS_URL` for a dedicated Redis Cloud database. Use its secure connection URL when available and select **No eviction** for BullMQ.
+- `ETHEREUM_RPC_URL` for private Alchemy Sepolia HTTP and `PINATA_JWT` for Pinata.
+- `WEB_ORIGIN` and `SIWE_URI` for the final Vercel HTTPS origin, `SIWE_DOMAIN` for its host, and `SESSION_SECRET` for the session signing secret. The origin values omit a trailing slash.
+
+Set secrets in the dashboards or an ignored local environment file. `backend/production.env.example` contains placeholders. From the repository root, use `docker build -t trove-render -f backend/infra/docker/render.Dockerfile backend` and `docker run --rm --env-file backend/.env.production -p 127.0.0.1:10000:10000 trove-render`. Startup runs migrations on the configured database, so use a dedicated test database when rehearsing.
+
+**Vercel** uses the repository root, Next.js, Node 22, Corepack and the commands in `vercel.json`. Enable Fluid Compute for the API proxy’s 240-second function budget and 200-second upstream timeout. Set `ENABLE_EXPERIMENTAL_COREPACK` and `TROVE_API_URL` on Vercel. The API URL is the Render HTTPS origin. Optionally set `TROVE_IPFS_GATEWAY`, `NEXT_PUBLIC_TROVE_SEPOLIA_RPC_URL` and `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`. Keep the private Alchemy URL in Render. The browser uses Vercel’s same-origin proxy for session cookies and CSRF. Only the configured frontend origin can perform authenticated mutations. Keep `TRUST_PROXY_HOPS` at its default of zero unless the exact trusted proxy chain has been verified. With that default the API ignores client-supplied IP headers. [Vercel Fluid Compute limits](https://vercel.com/docs/fluid-compute)
+
+Once deployed, check Render `/health/live`, `/health/ready` and `/api/v1/blockchain/sync-status`. Check Vercel `/api/v1/blockchain/config`, then sign in with Phantom and verify **Testnet → Account → Owned artwork**. Recheck sync after an actual idle wake. The indexer resumes from its PostgreSQL checkpoint, deduplicates events and retains reorganization checks. Its default Render poll interval is 15 seconds with finalized blocks and adaptive batches. Set `ETHEREUM_WS_RPC_URL` only if the additional requests fit the Alchemy allowance. The container uses two database connections per process and one job per worker queue.
+
+Render Free sleeps after 15 idle minutes and can take about a minute to wake. Indexing and workers pause while it sleeps. The triggering request may be served Render’s wake page, so retry after it is ready. One free instance shares 512 MB RAM and 0.1 CPU across all three processes. Monitor the workspace’s 750 monthly instance hours, build and outbound quotas, and remain within the providers’ free allowances. Redis Cloud Essentials Free is limited to 30 MB and Vercel Hobby is for personal, non-commercial use. [Render Free](https://render.com/docs/free) · [Render compute limits](https://render.com/articles/from-side-project-to-production-scaling-your-first-app) · [Redis Cloud Essentials](https://redis.io/docs/latest/operate/rc/subscriptions/) · [Vercel Hobby](https://vercel.com/docs/plans/hobby)
+
 ## Frontend on Vercel
 
 Use the repository root, Next.js, Node 22, and the Corepack commands in vercel.json. Set ENABLE_EXPERIMENTAL_COREPACK=1 in the Vercel project so its package-manager detection uses the root's pnpm 11.11.0 pin. The frontend runs the same-origin API proxy and pages. Serve the API, indexer and worker on long-running containers. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build#corepack)

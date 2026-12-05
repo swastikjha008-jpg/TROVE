@@ -11,6 +11,7 @@ const base = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
   DATABASE_URL: z.string().min(1).default('postgresql://trove:trove@127.0.0.1:5432/trove'),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(30).default(10),
   REDIS_URL: z.string().min(1).default('redis://127.0.0.1:6379'),
   CHAIN_ID: z.coerce
     .number()
@@ -41,7 +42,7 @@ export const apiEnvSchema = z.object({
   ...base,
   ...contracts,
   ...storage,
-  API_PORT: z.coerce.number().int().default(4000),
+  API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   WEB_ORIGIN: z.url().default('http://localhost:3000'),
   SESSION_SECRET: z.string().min(32).default('local-development-only-secret-change-me'),
   SIWE_DOMAIN: z.string().default('localhost:3000'),
@@ -72,6 +73,8 @@ export const workerEnvSchema = z.object({
   ...contracts,
   ...storage,
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(50).default(5),
+  WORKER_OUTBOX_INTERVAL_MS: z.coerce.number().int().min(1000).default(1000),
+  WORKER_RECONCILE_INTERVAL_MS: z.coerce.number().int().min(60_000).default(60_000),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
@@ -111,7 +114,9 @@ export function loadEnv<T extends z.ZodType>(
   schema: T,
   source: NodeJS.ProcessEnv = process.env,
 ): z.infer<T> {
-  const parsed = schema.safeParse(withManifest(source));
+  const parsed = schema.safeParse(
+    withManifest(source.PORT !== undefined ? { ...source, API_PORT: source.PORT } : source),
+  );
   if (!parsed.success) {
     // Report names only, never values.
     const names = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');

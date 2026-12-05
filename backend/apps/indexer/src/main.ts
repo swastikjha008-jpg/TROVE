@@ -16,7 +16,7 @@ if (
     'COLLECTION_FACTORY_ADDRESS, MARKETPLACE_CONTRACT_ADDRESS and DEPLOYMENT_START_BLOCK are required',
   );
 }
-const db = createDb(env.DATABASE_URL);
+const db = createDb(env.DATABASE_URL, env.DATABASE_POOL_MAX);
 const redis = createRedis(env.REDIS_URL);
 const client = makePublicClient(env.CHAIN_ID, env.ETHEREUM_RPC_URL);
 const indexer = new Indexer(

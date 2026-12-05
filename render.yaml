@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: trove-api
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: main
+    rootDir: backend
+    dockerContext: .
+    dockerfilePath: infra/docker/render.Dockerfile
+    healthCheckPath: /health/live
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_MIGRATION_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ETHEREUM_RPC_URL
+        sync: false
+      - key: PINATA_JWT
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: SIWE_URI
+        sync: false
+      - key: SIWE_DOMAIN
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
