@@ -1,7 +1,7 @@
 
 <div align="center">
 
-<img src="./public/brand/ethereum.svg" alt="Ethereum" height="100" />
+<img src="./public/brand/ethereum.svg" alt="Ethereum" height="100"/>
 
 # T R O V E
 
@@ -15,11 +15,15 @@ Discover. Create. Collect. Own.
 
 ![Ethereum](https://img.shields.io/badge/ETHEREUM-SEPOLIA-0D0D0F?style=for-the-badge&logo=ethereum&logoColor=C2AFFB)
 ![Web3](https://img.shields.io/badge/WEB3-NFT_MARKETPLACE-0D0D0F?style=for-the-badge&logo=web3dotjs&logoColor=C2AFFB)
+![Docker](https://img.shields.io/badge/DOCKER-PUBLISHED-0D0D0F?style=for-the-badge&logo=docker&logoColor=2496ED)
 ![Status](https://img.shields.io/badge/STATUS-TESTNET-0D0D0F?style=for-the-badge&logoColor=FFFFFF)
 
-[Explore the Architecture](#-system-architecture) ·
-[Preview TROVE](#-product-gallery) ·
-[Verified Transaction](#-on-chain-verification) ·
+<br/>
+
+[Product Gallery](#-product-gallery) ·
+[Architecture](#-system-architecture) ·
+[On-Chain Verification](#-on-chain-verification) ·
+[Docker Hub](#-docker-installation) ·
 [Get Started](#-getting-started)
 
 <br/>
@@ -32,11 +36,11 @@ Discover. Create. Collect. Own.
 
 ## ◈ What is TROVE?
 
-TROVE is a full-stack Ethereum NFT marketplace that brings digital art, blockchain ownership and modern web engineering together in one seamless experience.
+TROVE is a full-stack Ethereum NFT marketplace that brings digital art, decentralized ownership and modern software engineering together in one seamless experience.
 
-Built around an **Obsidian Luxury** visual identity, TROVE allows users to explore curated digital collections, connect Ethereum wallets, mint NFTs, list artwork and execute real on-chain purchases without surrendering custody of their assets.
+Built around an **Obsidian Luxury** visual identity, TROVE allows users to explore curated digital collections, connect Ethereum wallets, mint NFTs, list artwork and execute on-chain purchases without surrendering custody of their assets.
 
-TROVE combines a modern frontend with Solidity smart contracts, a blockchain indexer, asynchronous workers and decentralized media storage.
+Behind the interface lies an architecture powered by Solidity smart contracts, blockchain indexing, asynchronous workers, persistent databases and decentralized media storage.
 
 > Ownership is verified on-chain. The marketplace is the experience.
 
@@ -46,14 +50,16 @@ TROVE combines a modern frontend with Solidity smart contracts, a blockchain ind
 
 | Feature | Description |
 |---|---|
-| **NFT Marketplace** | Explore artworks, collections, listings and ownership history. |
+| **NFT Marketplace** | Explore digital artwork, collections, listings and ownership history. |
 | **NFT Minting** | Create ERC-721 NFTs with custom artwork, metadata and attributes. |
-| **Non-Custodial Trading** | Buy and sell NFTs through Ethereum smart contracts. |
-| **Wallet Integration** | Connect detected Ethereum wallets, including Phantom and MetaMask. |
-| **Blockchain Indexing** | Synchronize on-chain events with the marketplace database. |
+| **Non-Custodial Trading** | Buy and sell NFTs directly through Ethereum smart contracts. |
+| **Wallet Integration** | Connect compatible Ethereum wallets, including Phantom and MetaMask. |
+| **Blockchain Indexing** | Synchronize blockchain events with the marketplace database. |
 | **Wallet Authentication** | Sign-In with Ethereum (SIWE) and secure session management. |
 | **Creator Royalties** | ERC-2981 royalty support for NFT creators. |
 | **Decentralized Storage** | Store artwork and metadata using IPFS and Pinata. |
+| **Asynchronous Processing** | Background jobs powered by Redis and BullMQ. |
+| **Containerized Backend** | Published Docker image for portable backend deployment. |
 | **Responsive Experience** | A premium interface designed for desktop and mobile. |
 
 ---
@@ -153,12 +159,12 @@ A real NFT purchase executed on the Ethereum Sepolia testnet.
 
 <img src="./screenshots/08-sunband-owned-in-trove.png" width="100%" alt="Sunband in the buyer's account"/>
 
-<sub>The purchased NFT appears in the buyer's TROVE account after indexing.</sub>
+<sub>The purchased NFT appears in the buyer's TROVE account after blockchain indexing.</sub>
 
 <br/><br/>
 
 <a href="https://sepolia.etherscan.io/tx/0x62ac99b2fcecc1097854902d38de9b8f2e7cc2cd8fa127f8c2b43b7012c84cee">
-<img src="https://img.shields.io/badge/VIEW_TRANSACTION-ETHERSCAN-0D0D0F?style=for-the-badge&logo=ethereum&logoColor=C2AFFB" alt="View verified transaction"/>
+  <img src="https://img.shields.io/badge/VIEW_TRANSACTION-ETHERSCAN-0D0D0F?style=for-the-badge&logo=ethereum&logoColor=C2AFFB" alt="View verified transaction"/>
 </a>
 
 </div>
@@ -167,64 +173,17 @@ A real NFT purchase executed on the Ethereum Sepolia testnet.
 
 ## ◈ System Architecture
 
-TROVE separates the user experience, blockchain execution and data synchronization into independent architectural layers.
+TROVE separates the user experience, blockchain execution, application services and data synchronization into independent architectural layers.
 
-```mermaid
-%%{init: {'theme':'dark','themeVariables':{'primaryColor':'#18181B','primaryTextColor':'#EDE9FE','primaryBorderColor':'#A78BFA','lineColor':'#A78BFA','secondaryColor':'#111113','tertiaryColor':'#222226'}}}%%
-flowchart TD
-    U[User] --> WEB[Next.js Frontend]
+<div align="center">
 
-    WEB --> WALLET[Ethereum Wallet]
-    WEB --> API[Backend API]
+<img src="./TROVE%20Ethereum%20Marketplace%20System%20Flow%20%281%29.png" alt="TROVE Ethereum Marketplace System Architecture" width="100%"/>
 
-    WALLET --> SC[Solidity Smart Contracts]
-    SC --> ETH[Ethereum Sepolia]
+<br/>
 
-    ETH --> INDEXER[Blockchain Indexer]
-    INDEXER --> DB[(PostgreSQL)]
+<sub>End-to-end system architecture of the TROVE Ethereum NFT marketplace.</sub>
 
-    API --> DB
-    API --> REDIS[(Redis / BullMQ)]
-    API --> IPFS[Pinata / IPFS]
-
-    DB --> WORKER[Background Worker]
-    REDIS --> WORKER
-    WORKER --> IPFS
-```
-
-### Architecture Breakdown
-
-| Layer | Responsibility |
-|---|---|
-| Frontend | User interaction, NFT discovery and transaction controls. |
-| Wallet | Account selection, signatures and transaction approval. |
-| Smart Contracts | NFT ownership, minting, listings, sales and royalties. |
-| API | Authentication, metadata, user profiles and marketplace queries. |
-| Indexer | Synchronizes Ethereum events and ownership records. |
-| Worker | Asynchronous jobs, metadata processing and background tasks. |
-| PostgreSQL | Indexed marketplace data and application records. |
-| Redis | Caching, queues and asynchronous job coordination. |
-| IPFS | Decentralized NFT artwork and metadata storage. |
-
----
-
-## ◈ NFT Transaction Lifecycle
-
-```mermaid
-%%{init: {'theme':'dark','themeVariables':{'primaryColor':'#18181B','primaryTextColor':'#F5F5F7','primaryBorderColor':'#A78BFA','lineColor':'#A78BFA'}}}%%
-flowchart TD
-    A[Connect Ethereum Wallet]
-    A --> B[Select NFT]
-    B --> C[Review Price and Gas]
-    C --> D[Approve Transaction]
-    D --> E[Smart Contract Execution]
-    E --> F[Transaction Confirmed]
-    F --> G[Blockchain Event Indexed]
-    G --> H[Marketplace State Updated]
-    H --> I[NFT Appears in Buyer Account]
-```
-
-The smart contract remains the source of truth for NFT ownership. PostgreSQL maintains an indexed representation for efficient marketplace queries.
+</div>
 
 ---
 
@@ -257,9 +216,10 @@ The smart contract remains the source of truth for NFT ownership. PostgreSQL mai
 ![Redis](https://img.shields.io/badge/Redis-0D0D0F?style=for-the-badge&logo=redis&logoColor=DC382D)
 ![BullMQ](https://img.shields.io/badge/BullMQ-0D0D0F?style=for-the-badge&logoColor=FFFFFF)
 
-### Infrastructure
+### Infrastructure & DevOps
 
 ![Docker](https://img.shields.io/badge/Docker-0D0D0F?style=for-the-badge&logo=docker&logoColor=2496ED)
+![Docker Hub](https://img.shields.io/badge/Docker_Hub-0D0D0F?style=for-the-badge&logo=docker&logoColor=2496ED)
 ![Vercel](https://img.shields.io/badge/Vercel-0D0D0F?style=for-the-badge&logo=vercel&logoColor=FFFFFF)
 ![Render](https://img.shields.io/badge/Render-0D0D0F?style=for-the-badge&logo=render&logoColor=C2AFFB)
 ![Neon](https://img.shields.io/badge/Neon-0D0D0F?style=for-the-badge&logo=neon&logoColor=00E599)
@@ -276,33 +236,34 @@ The smart contract remains the source of truth for NFT ownership. PostgreSQL mai
 ```text
 TROVE/
 │
-├── app/                    # Next.js application routes
-├── components/             # Reusable interface components
-├── lib/                    # Frontend utilities and Web3 integration
-├── public/                 # Artwork, branding and static assets
-│   └── brand/              # TROVE and Ethereum logos
+├── app/                      # Next.js application routes
+├── components/               # Reusable interface components
+├── lib/                      # Frontend utilities and Web3 integration
+├── public/                   # Artwork, branding and static assets
+│   └── brand/                # TROVE and Ethereum logos
 │
 ├── backend/
 │   ├── apps/
-│   │   ├── api/             # REST API and authentication
-│   │   ├── indexer/         # Blockchain event synchronization
-│   │   └── worker/          # Background job processing
+│   │   ├── api/              # REST API and authentication
+│   │   ├── indexer/          # Blockchain event synchronization
+│   │   └── worker/           # Background job processing
 │   │
 │   ├── packages/
-│   │   ├── contracts/       # Solidity smart contracts
-│   │   ├── database/        # Prisma and database schema
-│   │   ├── blockchain/      # Ethereum integrations
-│   │   ├── shared/          # Shared types and utilities
-│   │   ├── config/          # Runtime configuration
-│   │   └── api-client/      # API client
+│   │   ├── contracts/        # Solidity smart contracts
+│   │   ├── database/         # Prisma and database schema
+│   │   ├── blockchain/       # Ethereum integrations
+│   │   ├── shared/           # Shared types and utilities
+│   │   ├── config/           # Runtime configuration
+│   │   └── api-client/       # API client
 │   │
-│   ├── infra/               # Docker and infrastructure scripts
-│   ├── tests/               # Integration and end-to-end tests
-│   └── docs/                # Backend documentation
+│   ├── infra/                # Docker and infrastructure
+│   ├── tests/                # Integration and E2E tests
+│   ├── docs/                 # Backend documentation
+│   └── docker-compose.yml
 │
-├── screenshots/             # Product and transaction screenshots
-├── scripts/                 # Verification and development scripts
-├── .github/                 # CI/CD workflows
+├── screenshots/              # Product and transaction screenshots
+├── scripts/                  # Verification and development scripts
+├── .github/                  # CI/CD workflows
 ├── DEPLOYMENT.md
 ├── TEST_REPORT.md
 └── README.md
@@ -310,32 +271,155 @@ TROVE/
 
 ---
 
+## ◈ Docker Installation
+
+<div align="center">
+
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" width="130" alt="Docker"/>
+
+### BUILD ONCE. RUN ANYWHERE.
+
+TROVE's backend container image is published on Docker Hub.
+
+<br/>
+
+[![Docker Hub](https://img.shields.io/badge/DOCKER_HUB-TROVE_BACKEND-2496ED?style=for-the-badge&logo=docker&logoColor=FFFFFF)](https://hub.docker.com/r/swastik7/trove-backend)
+[![Docker Pulls](https://img.shields.io/docker/pulls/swastik7/trove-backend?style=for-the-badge&logo=docker&logoColor=2496ED&color=0D0D0F)](https://hub.docker.com/r/swastik7/trove-backend)
+[![Docker Image Size](https://img.shields.io/docker/image-size/swastik7/trove-backend/latest?style=for-the-badge&logo=docker&logoColor=2496ED&color=0D0D0F)](https://hub.docker.com/r/swastik7/trove-backend/tags)
+
+</div>
+
+### Published Container Image
+
+| Image | Tag | Platform |
+|---|---|---|
+| `swastik7/trove-backend` | `latest` | Linux AMD64 |
+| `swastik7/trove-backend` | `822dbe9` | Linux AMD64 |
+
+### 01 — Pull the Docker Image
+
+```bash
+docker pull swastik7/trove-backend:latest
+```
+
+To pull the commit-specific release:
+
+```bash
+docker pull swastik7/trove-backend:822dbe9
+```
+
+### 02 — Verify the Image
+
+```bash
+docker images swastik7/trove-backend
+```
+
+### 03 — Configure the Backend
+
+Clone the repository to access the environment template:
+
+```bash
+git clone https://github.com/swastikjha008-jpg/TROVE.git
+
+cd TROVE
+
+cp backend/production.env.example backend/.env.production
+```
+
+Configure your PostgreSQL, Redis, Ethereum RPC, Pinata and session credentials before deploying.
+
+### 04 — Run the Backend
+
+For the combined Render-compatible backend image:
+
+```bash
+docker run -d \
+  --name trove-backend \
+  --env-file backend/.env.production \
+  -p 127.0.0.1:10000:10000 \
+  swastik7/trove-backend:latest
+```
+
+> Use a dedicated testnet database. The combined backend starts database migrations as part of initialization.
+
+### 05 — Monitor the Container
+
+```bash
+docker ps
+
+docker logs -f trove-backend
+```
+
+Check the backend health:
+
+```bash
+curl http://localhost:10000/health/ready
+```
+
+### Docker Compose — Local Development
+
+To build the complete local backend development environment from source:
+
+```bash
+docker compose -f backend/docker-compose.yml up -d --build
+```
+
+| Service | Responsibility |
+|---|---|
+| API | Authentication and marketplace endpoints |
+| Indexer | Blockchain event synchronization |
+| Worker | Asynchronous background processing |
+| PostgreSQL | Persistent application data |
+| Redis | Job queues and caching |
+| Anvil | Local Ethereum development blockchain |
+| Migration Service | Database schema initialization |
+| Contracts Init | Local smart contract deployment |
+
+Stop the environment:
+
+```bash
+docker compose -f backend/docker-compose.yml down
+```
+
+<div align="center">
+
+<br/>
+
+<a href="https://hub.docker.com/r/swastik7/trove-backend/tags">
+  <img src="https://img.shields.io/badge/EXPLORE_CONTAINER-TAGS-0D0D0F?style=for-the-badge&logo=docker&logoColor=2496ED"/>
+</a>
+
+</div>
+
+---
+
 ## ◈ Getting Started
 
 ### Prerequisites
 
-- Node.js
+- Node.js 22+
 - Corepack and pnpm
-- Docker & Docker Compose
+- Docker and Docker Compose
 - Foundry for smart contract development
 - An Ethereum-compatible wallet
 
 ### 01 — Clone the Repository
 
 ```bash
-git clone https://github.com/swastikjha008-jpg/TROVE---Nft-Marketplace.git
+git clone https://github.com/swastikjha008-jpg/TROVE.git
 
-cd TROVE---Nft-Marketplace
+cd TROVE
 ```
 
 ### 02 — Install Dependencies
 
 ```bash
 corepack enable
+
 pnpm install --frozen-lockfile
 ```
 
-The frontend uses pnpm 11.11.0, while the independent backend workspace uses pnpm 10.28.0.
+The frontend uses pnpm `11.11.0`, while the independent backend workspace uses pnpm `10.28.0`.
 
 ### 03 — Configure Environment
 
@@ -343,33 +427,28 @@ The frontend uses pnpm 11.11.0, while the independent backend workspace uses pnp
 cp .env.example .env.local
 ```
 
-Configure the frontend environment variables as required:
+Frontend environment variables:
 
 ```env
-TROVE_API_URL=http://localhost:4000
-TROVE_IPFS_GATEWAY=
-NEXT_PUBLIC_TROVE_SEPOLIA_RPC_URL=
+TROVE_API_URL=http://127.0.0.1:4000
+TROVE_IPFS_GATEWAY=https://gateway.pinata.cloud
+NEXT_PUBLIC_TROVE_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
 NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=
 ```
 
-For the production backend, use the supplied environment template:
+For the combined Docker backend, change `TROVE_API_URL` to `http://127.0.0.1:10000`.
 
-```bash
-cd backend
-cp production.env.example .env.production
-```
-
-Populate the template with your PostgreSQL, Redis, Alchemy, Pinata and session configuration.
-
-**Never commit populated environment files or private keys.**
+Never commit populated environment files, API keys or wallet private keys.
 
 ### 04 — Start the Local Backend
-
-From the repository root:
 
 ```bash
 docker compose -f backend/docker-compose.yml up -d --build
 ```
+
+This starts the local Anvil development environment.
+
+For Ethereum Sepolia functionality, use the Sepolia backend configuration or the published backend container with valid testnet credentials.
 
 ### 05 — Start the Frontend
 
@@ -383,7 +462,7 @@ Open:
 http://localhost:3000
 ```
 
-For blockchain-backed marketplace functionality, navigate to `/testnet`.
+Navigate to `/testnet` to access blockchain-backed marketplace functionality with a configured Sepolia backend.
 
 The curated demo catalog can also be explored independently of the backend.
 
@@ -398,6 +477,7 @@ The recorded release verification covers frontend compilation, Solidity smart co
 ![Contract Tests](https://img.shields.io/badge/SOLIDITY-36_TESTS_PASSED-0D0D0F?style=for-the-badge&logo=solidity&logoColor=C2AFFB)
 ![Backend Tests](https://img.shields.io/badge/BACKEND-41_TESTS_PASSED-0D0D0F?style=for-the-badge&logo=nodedotjs&logoColor=C2AFFB)
 ![Build](https://img.shields.io/badge/RELEASE_BUILD-PASSED-0D0D0F?style=for-the-badge&logo=githubactions&logoColor=C2AFFB)
+![Docker](https://img.shields.io/badge/DOCKER-PUBLISHED-0D0D0F?style=for-the-badge&logo=docker&logoColor=2496ED)
 
 </div>
 
@@ -407,14 +487,14 @@ The recorded release verification covers frontend compilation, Solidity smart co
 |---|---|
 | Frontend lint and type checking | Passed |
 | Next.js production build | Passed |
-| Solidity contract tests | 36 passed |
+| Solidity smart contract tests | 36 passed |
 | Backend unit and integration tests | 41 passed |
 | PostgreSQL migrations | Passed |
 | Docker image builds | Passed |
+| Docker Hub publication | Published |
 | Wallet checkout verification | Passed |
 | Sepolia contract verification | Passed |
 | Real Sepolia NFT purchase | Passed |
-| Live production hosting | Deployment in progress |
 
 See the complete [verification report](./TEST_REPORT.md) for reproduction steps and limitations.
 
@@ -422,7 +502,9 @@ See the complete [verification report](./TEST_REPORT.md) for reproduction steps 
 
 ```bash
 pnpm lint
+
 pnpm typecheck
+
 pnpm build
 ```
 
@@ -431,6 +513,8 @@ pnpm build
 ```bash
 cd backend
 
+pnpm install --frozen-lockfile
+pnpm db:generate
 pnpm lint
 pnpm typecheck
 pnpm contracts:test
@@ -445,18 +529,19 @@ pnpm build
 | Service | Platform |
 |---|---|
 | Next.js Frontend | Vercel |
-| Backend API | Render |
-| Blockchain Indexer | Render |
-| Background Worker | Render |
+| Backend API | Render / Docker |
+| Blockchain Indexer | Render / Docker |
+| Background Worker | Render / Docker |
+| Container Registry | Docker Hub |
 | PostgreSQL | Neon |
 | Redis | Redis Cloud |
 | NFT Storage | Pinata / IPFS |
 | Ethereum RPC | Alchemy |
-| Network | Ethereum Sepolia |
+| Blockchain Network | Ethereum Sepolia |
 
-The hosted deployment is being prepared for the Render and Vercel environments.
+TROVE is designed for containerized backend deployment with managed persistent infrastructure.
 
-For deployment configuration, environment variables, migrations and rollback instructions, refer to [DEPLOYMENT.md](./DEPLOYMENT.md).
+For deployment configuration, environment variables, database migrations and rollback instructions, refer to [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ---
 
@@ -474,21 +559,22 @@ TROVE incorporates security mechanisms across the blockchain and application lay
 - Environment-based secret management.
 
 > [!IMPORTANT]
-> TROVE is a testnet and educational project. Its smart contracts have not undergone an independent security audit. Do not use real funds or deploy them to Ethereum mainnet without proper auditing and further security validation.
+> TROVE is an educational testnet project. Its smart contracts have not undergone an independent security audit. Do not use real funds or deploy them to Ethereum mainnet without further security validation and auditing.
 
 ---
 
 ## ◈ Documentation
 
-| Document | Description |
+| Resource | Description |
 |---|---|
 | [Deployment Guide](./DEPLOYMENT.md) | Hosting and production configuration |
-| [Release Overview](./RELEASE.md) | Release details and verified deployment context |
-| [Test Report](./TEST_REPORT.md) | Recorded testing and validation results |
+| [Release Overview](./RELEASE.md) | Release details and verification context |
+| [Test Report](./TEST_REPORT.md) | Recorded testing and validation |
 | [Backend Documentation](./backend/README.md) | Backend setup and architecture |
 | [API Reference](./backend/docs/API.md) | API endpoints and integration |
 | [Smart Contracts](./backend/docs/SMART_CONTRACTS.md) | Contract architecture and behavior |
 | [Screenshot Gallery](./screenshots/README.md) | Complete product demonstrations |
+| [Docker Hub](https://hub.docker.com/r/swastik7/trove-backend) | Published backend container |
 
 ---
 
@@ -514,8 +600,13 @@ Ethereum branding is inspired by the official [Ethereum brand assets](https://et
 
 **Full-Stack Developer · DevOps · Web3**
 
+<br/>
+
 <a href="https://github.com/swastikjha008-jpg">
-<img src="https://img.shields.io/badge/GITHUB-SWASTIK-0D0D0F?style=for-the-badge&logo=github&logoColor=C2AFFB"/>
+  <img src="https://img.shields.io/badge/GITHUB-SWASTIK-0D0D0F?style=for-the-badge&logo=github&logoColor=C2AFFB"/>
+</a>
+<a href="https://hub.docker.com/u/swastik7">
+  <img src="https://img.shields.io/badge/DOCKER_HUB-SWASTIK7-0D0D0F?style=for-the-badge&logo=docker&logoColor=2496ED"/>
 </a>
 
 <br/><br/>
@@ -528,7 +619,7 @@ Ethereum branding is inspired by the official [Ethereum brand assets](https://et
 
 <sub>Discover the rare. Own the extraordinary.</sub>
 
-<br/>
+<br/><br/>
 
 <img src="./public/brand/ethereum.svg" width="20" alt="Ethereum"/>
 
